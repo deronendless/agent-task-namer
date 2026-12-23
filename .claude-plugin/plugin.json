@@ -1,6 +1,6 @@
 {
   "name": "agent-task-namer",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Automatic titles for local Claude Code sessions, with a workflow for diagnosing naming issues.",
   "author": {
     "name": "deronendless",

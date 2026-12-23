@@ -82,6 +82,33 @@ After installation, try naming the current session. Plugin skills carry the plug
 
 The sidebar title should change to the format shown above. New sessions are named automatically once their first substantive request is clear.
 
+## Scope and privacy
+
+**Where automatic naming works**
+
+| Environment | Support |
+|---|---|
+| Codex local tasks | Yes |
+| Claude Desktop, local sessions in the Code tab | Yes |
+| Claude Code terminal CLI | Experimental; needs the optional SDK |
+| Claude chat on web, desktop or mobile, Cowork, and cloud sessions | No |
+
+The hooks only remind the agent; the agent does the renaming. An occasional session can still keep its default title, in which case ask for a rename.
+
+**What the hooks do**
+
+| Hook | Client | When it runs | What it adds |
+|---|---|---|---|
+| `SessionStart` | Codex, Claude Code | A session starts, resumes, is cleared or compacted, or is forked (Claude Code only) | For a new session, a reminder to name it; otherwise, a note to keep the current title |
+| `UserPromptSubmit` | Claude Code | Every message you send | One sentence with the first message of a new session, or a naming reminder when Claude Desktop hands a task to a new session; nothing for other messages |
+
+**What happens to your data**
+
+- Both hooks run one local Python script, [`session_start.py`](skills/agent-task-namer/scripts/session_start.py). It uses only the standard library and makes no network requests.
+- The script receives your message from Claude Code but only checks whether it opens with Claude Desktop's handoff text. It does not save or log messages, and does not read conversation transcripts.
+- In Claude Code it creates an empty file named after the session ID in the plugin's data directory. The first message deletes it; leftovers older than seven days are removed when another new session starts. The Codex hook stores nothing.
+- To choose a title, the agent uses the conversation already in the session, through the client you are using. The plugin sends nothing to its author or any other service.
+
 ## More ways to use it
 
 The plugin page offers three starters: **name this task**, **preview project titles**, and **diagnose automatic naming**. Preview does not apply changes.

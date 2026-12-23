@@ -70,7 +70,7 @@ $agent-task-namer 检查一下为什么没有自动命名。
 /plugin install agent-task-namer@agent-task-namer
 ```
 
-详情页会列出插件包含的内容：一个 Skill 和一个 `SessionStart` Hook。审阅后选择安装范围。内置 Hook 不需要在 `settings.json` 里添加任何条目，从下一个新会话开始生效。终端和桌面端本地 Code 会话共用用户设置，在其中一处按用户范围安装后，另一处也能使用。
+详情页会列出插件包含的内容：一个 Skill 和两个 Hook：`SessionStart` 提醒 Claude 给新会话命名，`UserPromptSubmit` 只在第一条消息时再用一句话提醒一次。审阅后选择安装范围。内置 Hook 不需要在 `settings.json` 里添加任何条目，从下一个新会话开始生效。终端和桌面端本地 Code 会话共用用户设置，在其中一处按用户范围安装后，另一处也能使用。
 
 如果当前版本不支持仓库 Marketplace，可以改装独立 Skill：把 `skills/agent-task-namer/` 复制到 `~/.claude/skills/agent-task-namer/`，再让 `/agent-task-namer` 启用新会话自动命名。不要同时使用插件和独立 Skill 的命名 Hook，否则每个新会话会收到两次提醒；见[配置与迁移说明](skills/agent-task-namer/references/automatic.md#claude-code-plugin-installation)。
 

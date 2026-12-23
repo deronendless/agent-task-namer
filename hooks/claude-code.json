@@ -12,6 +12,17 @@
           }
         ]
       }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/agent-task-namer/scripts/session_start.py\" --client claude-code",
+            "timeout": 3
+          }
+        ]
+      }
     ]
   }
 }

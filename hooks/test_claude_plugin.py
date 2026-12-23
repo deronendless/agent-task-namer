@@ -113,6 +113,9 @@ class ClaudePluginTest(unittest.TestCase):
         self.assertIn('"${CLAUDE_PLUGIN_ROOT}/', hook["command"], "quote the plugin root")
         self.assertNotIn("${PLUGIN_ROOT}", hook["command"], "Codex-only variable")
         self.assertIn("--client claude-code", hook["command"])
+        # UserPromptSubmit has no matcher support; it reuses the same command for the first-prompt reminder.
+        self.assertEqual(set(configuration["hooks"]), {"SessionStart", "UserPromptSubmit"})
+        self.assertEqual(configuration["hooks"]["UserPromptSubmit"], [{"hooks": [hook]}])
         referenced = re.findall(r'\$\{CLAUDE_PLUGIN_ROOT\}/([^"\s]+)', hook["command"])
         self.assertEqual(len(referenced), 1)
         self.assertEqual(self.resolve(f"./{referenced[0]}"), SHARED_SCRIPT.resolve())
@@ -131,7 +134,8 @@ class ClaudePluginTest(unittest.TestCase):
         project.mkdir()
         configuration = load(root / as_list(self.manifest["hooks"])[0])
         env = {key: value for key, value in os.environ.items() if key != "PLUGIN_ROOT"}
-        env.update(CLAUDE_PLUGIN_ROOT=str(root), PYTHONIOENCODING="ascii")
+        env.update(CLAUDE_PLUGIN_ROOT=str(root), CLAUDE_PLUGIN_DATA=str(Path(temporary.name) / "data"),
+                   PYTHONIOENCODING="ascii")
         expectations = {"startup": "CLAUDE STARTUP/root", "fork": "CLAUDE LIFECYCLE/root"}
         for source, prefix in expectations.items():
             commands = session_start_commands(configuration, source)

@@ -70,7 +70,7 @@ Add this public GitHub repository as a Claude Code plugin marketplace and instal
 /plugin install agent-task-namer@agent-task-namer
 ```
 
-The details pane lists what the plugin adds: one skill and one `SessionStart` hook. Review it, then choose a scope. The bundled hook needs no entry in `settings.json` and runs from the next session start. The terminal and Desktop's local Code sessions share user settings, so a plugin installed for your user in one is available in the other.
+The details pane lists what the plugin adds: one skill and two hooks. `SessionStart` reminds Claude to name a new session, and `UserPromptSubmit` repeats that in one sentence with the first message only. Review them, then choose a scope. The bundled hooks need no entry in `settings.json` and run from the next session start. The terminal and Desktop's local Code sessions share user settings, so a plugin installed for your user in one is available in the other.
 
 If repository marketplaces are unavailable, install the standalone Skill instead: copy `skills/agent-task-namer/` to `~/.claude/skills/agent-task-namer/`, then ask `/agent-task-namer` to enable automatic naming for new sessions. Do not combine the plugin with a standalone naming hook, or every new session gets two reminders; see [setup and migration](skills/agent-task-namer/references/automatic.md#claude-code-plugin-installation).
 

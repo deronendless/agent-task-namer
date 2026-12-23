@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 
@@ -132,6 +133,86 @@ class SessionStartTest(unittest.TestCase):
                                 input=json.dumps(event), text=True, capture_output=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
+
+
+class PromptReminderTest(unittest.TestCase):
+    HEADER = "Task (from the session that started this one):\n"
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.data = Path(temporary.name) / "plugin data"
+        self.pending = self.data / "pending"
+
+    def run_hook(self, *args, data=True, **event):
+        env = {key: value for key, value in os.environ.items() if key != "CLAUDE_PLUGIN_DATA"}
+        if data:
+            env["CLAUDE_PLUGIN_DATA"] = str(self.data)
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), *(args or ("--client", "claude-code"))],
+            input=json.dumps({"session_id": "abc123", "cwd": str(SCRIPT.parent), **event}),
+            text=True, capture_output=True, check=True, env=env,
+        )
+        self.assertEqual(result.stderr, "")
+        return json.loads(result.stdout)["hookSpecificOutput"] if result.stdout else None
+
+    def start(self, source="startup", **kwargs):
+        return self.run_hook(hook_event_name="SessionStart", source=source, **kwargs)
+
+    def prompt(self, text="修复登录报错", **kwargs):
+        return self.run_hook(hook_event_name="UserPromptSubmit", prompt=text, **kwargs)
+
+    def test_first_prompt_reminds_exactly_once_and_stays_short(self):
+        self.start()
+        self.assertIsNone(self.prompt(session_id="other"))
+        self.assertIsNone(self.prompt(agent_id="child"))
+        output = self.prompt()
+        self.assertEqual(output["hookEventName"], "UserPromptSubmit")
+        self.assertIn("agent-task-namer", output["additionalContext"])
+        self.assertLess(len(output["additionalContext"]), 160)
+        self.assertNotIn("修复登录报错", output["additionalContext"])
+        self.assertEqual(list(self.pending.iterdir()), [])
+        self.assertIsNone(self.prompt())
+
+    def test_other_lifecycle_events_leave_no_marker(self):
+        for source in ("resume", "clear", "compact", "fork"):
+            with self.subTest(source=source):
+                self.start(source)
+                self.assertIsNone(self.prompt())
+        self.assertFalse(self.pending.exists())
+
+    def test_handoff_is_recognized_only_as_the_opening_of_the_message(self):
+        handoff = self.HEADER + "Continue the task you were in the middle of in this conversation."
+        self.start("fork")
+        for text in (handoff, "<system-reminder>\nnotes\n</system-reminder>\n\n" + handoff):
+            context = self.prompt(text)["additionalContext"]
+            self.assertTrue(context.startswith("CLAUDE HANDOFF/root"))
+            self.assertIn(str(SCRIPT.parent.parent / "SKILL.md"), context)
+        for text in ("看看这段：\n" + handoff, self.HEADER + "Background: other work",
+                     "<system-reminder>" + handoff, None):
+            with self.subTest(text=text):
+                self.assertIsNone(self.prompt(text))
+
+    def test_missing_or_unusable_data_directory_is_nonblocking(self):
+        self.assertIsNotNone(self.start(data=False))
+        self.assertIsNone(self.prompt(data=False))
+        self.data.write_text("not a directory", encoding="utf-8")
+        self.assertIsNotNone(self.start())
+        self.assertIsNone(self.prompt())
+
+    def test_stale_markers_are_removed(self):
+        self.pending.mkdir(parents=True)
+        for name, age in (("old", 8), ("recent", 1)):
+            (self.pending / name).touch()
+            stamp = time.time() - age * 24 * 3600
+            os.utime(self.pending / name, (stamp, stamp))
+        self.start()
+        self.assertEqual({path.name for path in self.pending.iterdir()}, {"recent", "abc123"})
+
+    def test_codex_ignores_prompt_events_and_writes_no_marker(self):
+        self.assertIsNotNone(self.run_hook("--client", "codex", hook_event_name="SessionStart", source="startup"))
+        self.assertIsNone(self.run_hook("--client", "codex", hook_event_name="UserPromptSubmit", prompt="x"))
+        self.assertFalse(self.pending.exists())
 
 
 if __name__ == "__main__":

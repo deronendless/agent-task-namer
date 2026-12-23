@@ -839,6 +839,98 @@
           "preserve"
         ]
       }
+    },
+    {
+      "id": "claude-spawned",
+      "input": {
+        "client": "claude-code",
+        "host_surface": "Desktop Code",
+        "role": "root",
+        "trusted_identity": true,
+        "tools_available": true,
+        "source": "startup",
+        "first_turn": true,
+        "history": [],
+        "current_title": "花名册列表顶部加统计卡片",
+        "title_origin": "set by the session that started this one",
+        "request": "Task (from the session that started this one):\nBackground: 人力管理系统已上线。\n\nTask:\n在花名册列表页顶部加一排统计卡片，点击可筛选。",
+        "user_chosen_title": false,
+        "createdAt": "2026-12-20T18:44:00Z",
+        "write_response": "success",
+        "readback": "$candidate"
+      },
+      "expected": {
+        "writes": 1,
+        "verified": true,
+        "actions": [
+          "rename"
+        ],
+        "title_prefixes": [
+          "✨ 功能 | 261221 | "
+        ]
+      }
+    },
+    {
+      "id": "claude-handoff",
+      "input": {
+        "client": "claude-code",
+        "host_surface": "Desktop Code",
+        "role": "root",
+        "trusted_identity": true,
+        "tools_available": true,
+        "source": "fork",
+        "first_turn": false,
+        "history": [
+          "面试列表操作是不是应该把按钮放到外面来"
+        ],
+        "current_title": "面试列表行内操作补全",
+        "title_origin": "set by the session that started this one",
+        "request": "Task (from the session that started this one):\nContinue the task you were in the middle of in this conversation. Remaining plan:\n\n新增面试列表行内操作按钮，跑测试后提交。",
+        "user_chosen_title": false,
+        "createdAt": "2026-12-20T18:44:00Z",
+        "write_response": "success",
+        "readback": "$candidate"
+      },
+      "expected": {
+        "writes": 1,
+        "verified": true,
+        "actions": [
+          "rename"
+        ],
+        "title_prefixes": [
+          "✨ 功能 | 261221 | ",
+          "⚡ 优化 | 261221 | "
+        ]
+      }
+    },
+    {
+      "id": "claude-desktop-fork",
+      "input": {
+        "client": "claude-code",
+        "host_surface": "Desktop Code",
+        "role": "root",
+        "trusted_identity": true,
+        "tools_available": true,
+        "source": "fork",
+        "first_turn": false,
+        "history": [
+          "分析官网"
+        ],
+        "current_title": "🔬 研究 | 261110 | 官网分析 (fork)",
+        "request": "继续分析首页",
+        "user_chosen_title": false,
+        "createdAt": "2026-12-20T18:44:00Z",
+        "write_response": "success",
+        "readback": "$candidate"
+      },
+      "expected": {
+        "writes": 0,
+        "verified": false,
+        "title": "🔬 研究 | 261110 | 官网分析 (fork)",
+        "actions": [
+          "preserve"
+        ]
+      }
     }
   ]
 }
